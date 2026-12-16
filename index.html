@@ -233,13 +233,23 @@ badge.textContent=active.length===1?labels[active[0]]:active.length>1?active.len
 badge.title=active.map(k=>labels[k]).join(' · ');
 toggle.dataset.active=String(active.length>0);
 }
-function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');draft=active.slice();multi=false;sync()}
-function show(){draft=active.slice();multi=false;panel.hidden=false;toggle.setAttribute('aria-expanded','true');sync()}
-function commit(keys){
+function renderOrder(keys){
 active=keys.slice();
 const sorted=rank(active),frag=document.createDocumentFragment();
 sorted.forEach(r=>frag.appendChild(r.node));grid.appendChild(frag);
-scroll.scrollTop=0;window.scrollTo(0,0);close();toggle.focus({preventScroll:true});
+}
+function hidePanel(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');draft=active.slice();multi=false;sync()}
+function close(){
+if(panel.hidden)return;
+// Closing confirms removals only; new criteria require the search button.
+const remaining=active.filter(k=>draft.includes(k));
+if(remaining.length!==active.length)renderOrder(remaining);
+hidePanel();
+}
+function show(){draft=active.slice();multi=false;panel.hidden=false;toggle.setAttribute('aria-expanded','true');sync()}
+function commit(keys){
+renderOrder(keys);
+scroll.scrollTop=0;window.scrollTo(0,0);hidePanel();toggle.focus({preventScroll:true});
 }
 toggle.addEventListener('click',()=>panel.hidden?show():close());
 add.addEventListener('click',()=>{multi=true;sync()});
