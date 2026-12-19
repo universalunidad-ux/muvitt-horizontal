@@ -67,9 +67,12 @@ test("battery capacity: Wh, kWh or V x Ah only; unknown is null and last",()=>{
  const r=fake(["10 km","","","","Li-Ion 72V"],["20 km","","","","LFP 1 kWh"],["30 km","","","","Grafeno 48V 30Ah"],["40 km","","","","Litio"]);
  assert.deepEqual(ids(MV.select(r,[4],"")),[2,1,0,3]);
  assert.deepEqual(ids(MV.select(r,[4,0],"")),[2,1,3,0]);
- assert.equal(MV.summary([4],""),"Capacidad de batería");
+ assert.equal(MV.summary([4],""),"Batería");
  const st=keys=>({keys,battery:""});
- assert.equal(MV.feedback(st([]),st([4]),"Y1","Y1",37,0),"Sin datos de Wh para ordenar por batería");
+ assert.equal(MV.feedback(st([]),st([4]),"Y1","Y1",37,0),"Selección actualizada");
+ assert.equal(MV.feedback(st([4]),st([]),"Y1","Y1",37,0),"Selección actualizada");
+ assert.equal(MV.feedback(st([4,0]),st([0,4]),"Y1","Y1",37,0),"Selección actualizada");
+ assert.equal(MV.feedback(st([4]),st([4,0]),"Y1","Y1",37,0),"Orden actualizado");
  assert.equal(MV.feedback(st([]),st([4]),"Y1","Y1",37,3),"Orden actualizado");
 });
 test("catalog battery capacity coverage",()=>{
@@ -112,6 +115,9 @@ test("priority inversion and malformed values",()=>{
  assert.deepEqual(ids(MV.select(r,[0,1],"")),[1,0]);
  assert.deepEqual(ids(MV.select(r,[1,0],"")),[0,1]);
  for(const [t,k] of [["abc km",0],["-5 km",0],["10 kmh",2],["h",5],["4-h",5],["10 lb",1]])assert.equal(MV.numberFrom(t,k),null,t);
+});
+test("no user-visible missing-data diagnostics",()=>{
+ assert.doesNotMatch(html,/sin datos|datos de Wh|Wh: /i);
 });
 test("swipe: reader's up is next",()=>{
  assert.equal(MV.swipeDirection(80,5),1);   // rotated reader, finger up = screen right
