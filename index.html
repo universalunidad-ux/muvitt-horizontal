@@ -354,17 +354,18 @@ const labels=["+ autonomía","+ peso","+ velocidad","+ potencia","tipo de bater�
 
 function parseStats(vals){
     function metric(text,unit){
-        const m=String(text??'').trim().match(new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*'+unit+'
+        const m=String(text??'').trim().match(new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*'+unit+'$','i'));
         if(!m)return null;
         const v=Number(m[1].replace(',','.'));
         return Number.isFinite(v)&&v>0?v:null;
     }
-    const voltage=String(vals[4]??'').trim().match(/^(?:Li-Ion|Li-NMC)\s+(\d+(?:[.,]\d+)?)\s*V$/i);
-    const v=voltage?Number(voltage[1].replace(',','.')):null;
+    const weightText=String(vals[1]??'').trim();
+    const tonne=weightText.match(/^(\d+(?:[.,]\d+)?)\s*ton(?:eladas?)?\.?$/i);
+    const kg=metric(weightText,'kg') ?? (tonne?Number(tonne[1].replace(',','.'))*1000:null);
     const charge=String(vals[5]??'').trim().match(/^(\d+(?:[.,]\d+)?)(?:\s*[-–—]\s*(\d+(?:[.,]\d+)?))?\s*h(?:\s*\(carga rápida\))?$/i);
     let hours=null;
     if(charge){const lo=Number(charge[1].replace(',','.')),hi=charge[2]?Number(charge[2].replace(',','.')):lo;if(lo>0&&hi>=lo&&Number.isFinite(hi))hours=hi}
-    return [metric(vals[0],'km'),metric(vals[1],'kg') ?? (/(?:^|\\s)1\\s*ton\\.?$/i.test(String(vals[1]??'').trim())?1000:null),metric(vals[2],'km/h'),metric(vals[3],'W'),null,hours];
+    return [metric(vals[0],'km'),kg,metric(vals[2],'km/h'),metric(vals[3],'W'),null,hours];
 }
 function normalizeRows(rows){
     const ranges=Array.from({length:6},(_,k)=>{const values=rows.map(r=>r.stats[k]).filter(Number.isFinite);return values.length?[Math.min(...values),Math.max(...values)]:null});
