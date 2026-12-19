@@ -56,8 +56,24 @@ test("battery is a category filter: voltage ignored, nothing invented",()=>{
  assert.equal(MV.batteryType("Li-NMC 72V"),"Li-NMC");
  const only=MV.select(cards,[],"LFP");
  assert.deepEqual(only.map(c=>c.model),["F110B","GT80"]);
- assert.equal(MV.select(cards,[4],"").length,37);
- assert.deepEqual(ids(MV.select(cards,[4],"")),ids(cards));
+ assert.deepEqual(ids(MV.select(cards,[4],"")),ids(cards)); // no capacity data: nothing to rank
+});
+test("battery capacity: Wh, kWh or V x Ah only; unknown is null and last",()=>{
+ assert.equal(MV.batteryWh("LFP 1.5 kWh"),1500);
+ assert.equal(MV.batteryWh("Grafeno 960 Wh"),960);
+ assert.equal(MV.batteryWh("Li-Ion 48V 20Ah"),960);
+ for(const t of ["Li-Ion 60V","Grafeno 20Ah","Litio",""])assert.equal(MV.batteryWh(t),null,t);
+ assert.equal(MV.batteryType("Li-Ion 48V 20Ah"),"Ion de litio");
+ const r=fake(["10 km","","","","Li-Ion 72V"],["20 km","","","","LFP 1 kWh"],["30 km","","","","Grafeno 48V 30Ah"],["40 km","","","","Litio"]);
+ assert.deepEqual(ids(MV.select(r,[4],"")),[2,1,0,3]);
+ assert.deepEqual(ids(MV.select(r,[4,0],"")),[2,1,3,0]);
+ assert.equal(MV.summary([4],""),"Capacidad de batería");
+ const st=keys=>({keys,battery:""});
+ assert.equal(MV.feedback(st([]),st([4]),"Y1","Y1",37,0),"Sin datos de Wh para ordenar por batería");
+ assert.equal(MV.feedback(st([]),st([4]),"Y1","Y1",37,3),"Orden actualizado");
+});
+test("catalog battery capacity coverage",()=>{
+ assert.equal(cards.filter(c=>c.nums[4]!==null).length,0);
 });
 test("reset restores catalog order and summary text",()=>{
  MV.select(cards,[0,3],"Grafeno");
