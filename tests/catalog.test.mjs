@@ -68,6 +68,35 @@ test("reset restores catalog order and summary text",()=>{
  assert.equal(MV.summary([0],"LFP"),"2 filtros");
  assert.equal(MV.summary([0,1,2],""),"3 filtros");
 });
+test("every card has a local photo, no placeholders or remote images",()=>{
+ assert.doesNotMatch(html,/photo-pending|memmobility|<img[^>]+src="https?:/);
+ for(const c of cards){
+  const src=c.card.match(/<img class="photo[^"]*" src="(assets\/[^"]+)"/)?.[1];
+  assert.ok(src&&existsSync(new URL(src,root)),c.model);
+ }
+ const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(ld.itemListElement.length,37);
+ for(const e of ld.itemListElement)assert.ok(existsSync(new URL(e.item.image,root)),e.item.name);
+});
+test("feedback only when a committed change leaves the same model on screen",()=>{
+ const st=(keys,battery="")=>({keys,battery}),f=(a,b,x="Y1",y="Y1",n=37)=>MV.feedback(a,b,x,y,n);
+ assert.equal(f(st([]),st([])),"");
+ assert.equal(f(st([]),st([0])),"Orden actualizado");
+ assert.equal(f(st([0]),st([0,1])),"Orden actualizado");
+ assert.equal(f(st([0,1]),st([0,1,2])),"Orden actualizado");
+ assert.equal(f(st([0,1]),st([1,0])),"Orden actualizado");
+ assert.equal(f(st([0]),st([])),"Orden actualizado");
+ assert.equal(f(st([]),st([],"LFP")),"Filtros aplicados");
+ assert.equal(f(st([],"LFP"),st([])),"Filtros aplicados");
+ assert.equal(f(st([]),st([0]),"Y1","GT70"),"");
+ assert.equal(f(st([]),st([],"LFP"),"Y1","",0),"Sin modelos con estos filtros");
+});
+test("priority inversion and malformed values",()=>{
+ const r=fake(["10 km","200 kg"],["20 km","100 kg"]);
+ assert.deepEqual(ids(MV.select(r,[0,1],"")),[1,0]);
+ assert.deepEqual(ids(MV.select(r,[1,0],"")),[0,1]);
+ for(const [t,k] of [["abc km",0],["-5 km",0],["10 kmh",2],["h",5],["4-h",5],["10 lb",1]])assert.equal(MV.numberFrom(t,k),null,t);
+});
 test("swipe: reader's up is next",()=>{
  assert.equal(MV.swipeDirection(80,5),1);   // rotated reader, finger up = screen right
  assert.equal(MV.swipeDirection(-80,5),-1);
