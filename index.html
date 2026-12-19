@@ -209,11 +209,13 @@ footer{display:none}
 .spec dt{display:flex;align-items:center;gap:4px;margin:0 0 2px;font-size:clamp(11px,calc(6px + .5cqw),15px);line-height:1.2;font-weight:500;color:#58616d;white-space:nowrap}
 .spec svg{flex:0 0 14px;width:14px;height:14px;color:#e66e16}
 .spec dd{margin:0;font-size:clamp(14px,calc(8px + .95cqw),26px);line-height:1.15;font-weight:750;letter-spacing:-.35px;white-space:nowrap}
-/* Vehicles occupy at most the middle 72% of each 16:9 photo, and reach near its top and bottom:
-   never show the box narrower than 1.28:1 (side crop) nor wider than 16:9 (top crop). */
-.photo{flex:1 1 0;min-width:0;align-self:center;height:min(100%,calc((100cqw - var(--rail)) / 1.28));max-width:calc((var(--mv-area) - var(--mv-h)) * 16 / 9);margin:0 auto;object-fit:cover;object-position:center}
+/* The photo box always fills the section. It covers the box while no vehicle can be cut (box between 1.21:1 and 1.86:1);
+   outside that range (.whole, set from the measured box) the entire photo shows over its own edge colours. */
+.photo{flex:1 1 0;width:0;min-width:0;height:100%;object-fit:cover;object-position:center}
+.whole .photo{object-fit:contain;background:linear-gradient(var(--sky,#fff) 30%,var(--ground,#fff) 70%)}
 /* Catalog cut-outs on black are always shown whole. */
-.photo.studio-photo{height:100%;max-width:none;object-fit:contain;background:#000}
+.photo.studio-photo{object-fit:contain;background:#000}
+#y1{--sky:#8ebbd0;--ground:#b2afb1}#ekoone{--sky:#97b0bb;--ground:#99999b}#ks6{--sky:#bfa992;--ground:#7a6150}#elitemax{--sky:#afa499;--ground:#7b7370}#dafunki{--sky:#acb7be;--ground:#e4ddd9}#teena{--sky:#6ea6bd;--ground:#c8c3c3}#gc09{--sky:#77a6b9;--ground:#bebfc3}#cooljoy{--sky:#8ca5b3;--ground:#abafb5}#modern{--sky:#69a4ce;--ground:#8a9096}#xsky{--sky:#92aaac;--ground:#bcafa9}#dt3{--sky:#679dc0;--ground:#6d6966}#gb60{--sky:#8ebae1;--ground:#cfcbcc}#gfx6{--sky:#aac9dd;--ground:#c1bbba}#gt60{--sky:#538eb7;--ground:#aab2bb}#k7{--sky:#87a3ae;--ground:#e5dbd5}#gb15{--sky:#74929b;--ground:#c7c3c0}#cl2{--sky:#7a97a7;--ground:#918d8f}#f110b{--sky:#3b748b;--ground:#aba9ac}#cl8{--sky:#80a9b8;--ground:#cccbcc}#et3161{--sky:#8babc0;--ground:#afacab}#breeze{--sky:#8ea2a8;--ground:#c0c4cb}#et201{--sky:#669aa9;--ground:#5d6266}
 .badge{position:absolute;top:10px;left:calc(var(--rail) + 10px);display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:30px;background:#f97316;color:#fff;font:900 12px Inter,Arial,sans-serif;box-shadow:0 4px 12px #0a162830}
 @media(max-height:540px),(orientation:portrait) and (max-width:1000px) and (any-pointer:coarse){
 #horizontal-page{--mv-h:42px}
@@ -297,6 +299,7 @@ const topOf=(list,i)=>list[i].offsetTop-list[0].offsetTop;
 function current(){const list=cards();let best=0;for(let i=1;i<list.length;i++)if(Math.abs(topOf(list,i)-sc.scrollTop)<Math.abs(topOf(list,best)-sc.scrollTop))best=i;return best}
 function goTo(i,smooth){const list=cards();if(!list.length)return;i=Math.max(0,Math.min(list.length-1,i));sc.scrollTo({top:topOf(list,i),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})}
 window.mvNav={cards,current,goTo};
+new ResizeObserver(()=>{const p=grid.querySelector('article:not([hidden]) .photo');if(p?.clientHeight){const r=p.clientWidth/p.clientHeight;grid.classList.toggle('whole',r<1.21||r>1.86)}}).observe(sc);
 const zoomed=()=>!!window.visualViewport&&window.visualViewport.scale>1.02;
 window.visualViewport?.addEventListener('resize',()=>{sc.style.touchAction=rotated.matches&&zoomed()?'auto':''});
 sc.addEventListener('touchstart',e=>{
