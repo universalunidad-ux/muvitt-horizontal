@@ -399,6 +399,9 @@ function rankRows(rows,keys){
 const rows=normalizeRows(Array.from(grid.querySelectorAll(':scope > article')).map((node,i)=>({node,i,stats:parseStats(Array.from(node.querySelectorAll('.spec dd'),x=>x.textContent.trim()))})));
 const apply=document.getElementById('mv-apply'),hint=document.getElementById('mv-hint');
 const buttons=Array.from(panel.querySelectorAll('[data-sort]'));
+// battery-chemistry-unranked: type/voltage is not a comparable capacity metric.
+const batteryControl=panel.querySelector('[data-sort="4"]');
+if(batteryControl){batteryControl.disabled=true;batteryControl.title='Tipo de batería: comparación categórica pendiente; no se ordena por voltaje.';}
 function rank(keys){return rankRows(rows,keys)}
 let active=[],draft=[];
 
